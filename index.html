@@ -3,32 +3,42 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>USD ⇄ USDT/USDC ⇄ ARS</title>
+  <title>USD ⇄ USDT/USDC ⇄ ARS · BTC</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/styles.css?v=params3" />
 </head>
 <body>
   <header class="app-header">
-    <h1>USD ⇄ USDT/USDC ⇄ ARS</h1>
+    <h1>USD ⇄ USDT/USDC ⇄ ARS · BTC</h1>
     <p class="muted">Actualización cada 25s.</p>
   </header>
 
   <main class="container">
     <section class="panel">
       <h2>Parámetros</h2>
-      <div class="grid">
+      <div class="grid params">
         <label class="field">
           <span>Volumen (ARS)</span>
           <input id="volumen" type="number" min="0" step="1" />
         </label>
 
         <label class="field">
-          <span>Dólar oficial (ARS por USD)</span>
-          <div class="row">
-            <input id="oficial" type="number" min="0" step="0.0001" />
-            <button id="guardarOficial" class="btn btn-secondary" title="Guardar para próximas visitas">Guardar</button>
-          </div>
+          <span>Monto USD</span>
+          <input id="volumenUsd" type="number" min="0" step="0.01" value="500" />
         </label>
+
+        <label class="field">
+          <span>Dólar oficial (ARS por USD)</span>
+          <input id="oficial" type="number" min="0" step="0.0001" />
+        </label>
+
+        <label class="field">
+          <span>Prex: ARS al vender 1 USD</span>
+          <input id="prexVenta" type="number" min="0" step="0.01" />
+        </label>
+      </div>
+      <div class="params-actions">
+        <button id="guardarOficial" class="btn btn-secondary" title="Guardar oficial y Prex para próximas visitas">Guardar</button>
       </div>
 
       <p class="helper">Formula: (volumen / oficial - comision) * (Crypto) / volumen.</p>
@@ -37,20 +47,40 @@
     <section class="panel">
       <h2>Ratios</h2>
 
-      <!-- Cambié el <pre> por un contenedor con 7 líneas, cada una con su span -->
-      <div id="prints" class="console" role="status" aria-live="polite">
-        <div class="line" id="prints_line1"><span class="line-text"></span></div>
-        <div class="line" id="prints_line2"><span class="line-text"></span></div>
-        <div class="line" id="prints_line3"><span class="line-text"></span></div>
-        <div class="line" id="prints_line4"><span class="line-text"></span></div>
-        <div class="line" id="prints_line5"><span class="line-text"></span></div>
-        <div class="line" id="prints_line6"><span class="line-text"></span></div>
-        <div class="line best" id="prints_line7"><span class="line-text"></span></div>
+      <div class="console-fit">
+        <div id="prints" class="console console-scroll" role="status" aria-live="polite">
+          <div class="line" id="prints_line1"><span class="line-text"></span></div>
+          <div class="line" id="prints_line2"><span class="line-text"></span></div>
+          <div class="line" id="prints_line3"><span class="line-text"></span></div>
+          <div class="line" id="prints_line4"><span class="line-text"></span></div>
+          <div class="line" id="prints_line5"><span class="line-text"></span></div>
+          <div class="line" id="prints_line6"><span class="line-text"></span></div>
+          <div class="line best" id="prints_line7"><span class="line-text"></span></div>
+        </div>
+        <button type="button" class="console-resize" aria-label="Cambiar alto de la lista"></button>
       </div>
 
       <div class="meta">
         <span id="status">⏳ Esperando datos…</span>
         <button id="refresh" class="btn">Actualizar ahora</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>BTC</h2>
+      <div class="row">
+        <span class="helper">Arranco con</span>
+        <button type="button" id="startArs" class="btn">ARS</button>
+        <button type="button" id="startUsd" class="btn btn-secondary">USD</button>
+      </div>
+      <p class="helper">0% es Lemon. Positivo compra más BTC. No incluye retiros.</p>
+      <div class="console-fit">
+        <div id="btcBest" class="console best-pin" hidden>
+          <span class="best-label">Mejor</span>
+          <span id="btcBestText" class="line-text"></span>
+        </div>
+        <div id="btcPrints" class="console console-scroll"></div>
+        <button type="button" class="console-resize" aria-label="Cambiar alto de la lista"></button>
       </div>
     </section>
 
@@ -62,6 +92,8 @@
           <div class="price"><span>USDC/ARS</span>Vendé a:<span id="belo_usdc_ars">—</span></div>
           <div class="price"><span>USDT/ARS</span>Vendé a:<span id="belo_usdt_ars">—</span></div>
           <div class="price"><span>USDT/USD</span>Comprá a:<span id="belo_usdt_usd">—</span></div>
+          <div class="price"><span>BTC/ARS</span>Comprá a:<span id="belo_btc_ars">—</span></div>
+          <div class="price"><span>BTC/USD</span>Comprá a:<span id="belo_btc_usd">—</span></div>
         </div>
           
         <div class="price-card">
@@ -69,6 +101,8 @@
           <div class="price"><span>USDC/ARS</span>Vendé a:<span id="buenbit_usdc_ars">—</span></div>
           <div class="price"><span>USDT/ARS</span>Vendé a:<span id="buenbit_usdt_ars">—</span></div>
           <div class="price"><span>USDT/USD</span>Comprá a:<span id="buenbit_usdt_usd">—</span></div>
+          <div class="price"><span>BTC/ARS</span>Comprá a:<span id="buenbit_btc_ars">—</span></div>
+          <div class="price"><span>BTC/USD</span>Comprá a:<span id="buenbit_btc_usd">—</span></div>
         </div>
         <div class="price-card">
           <h3>Fiwind</h3>
@@ -76,11 +110,15 @@
           <div class="price"><span>USDT/ARS</span> Vendé a:<span id="fiwind_usdt_ars">—</span></div>
           <div class="price"><span>USDT/USD</span>Comprá a:<span id="fiwind_usdt_usd">—</span></div>
           <div class="price"><span>USDC/USD</span>Comprá a:<span id="fiwind_usdc_usd">—</span></div>
+          <div class="price"><span>BTC/ARS</span>Comprá a:<span id="fiwind_btc_ars">—</span></div>
+          <div class="price"><span>BTC/USD</span>Comprá a:<span id="fiwind_btc_usd">—</span></div>
         </div>
         <div class="price-card">
           <h3>CocosCrypto</h3>
           <div class="price"><span>USDC/ARS</span>Vendé a:<span id="cocos_usdc_ars">—</span></div>
           <div class="price"><span>USDT/ARS</span>Vendé a:<span id="cocos_usdt_ars">—</span></div>
+          <div class="price"><span>BTC/ARS</span>Comprá a:<span id="cocos_btc_ars">—</span></div>
+          <div class="price"><span>BTC/USD</span>Comprá a:<span id="cocos_btc_usd">—</span></div>
         </div>
         <div class="price-card">
           <h3>TiendaCrypto</h3>
@@ -88,6 +126,26 @@
           <div class="price"><span>USDT/ARS</span> Vendé a:<span id="tiendacrypto_usdt_ars">—</span></div>
           <div class="price"><span>USDT/USD</span>Comprá a:<span id="tiendacrypto_usdt_usd">—</span></div>
           <div class="price"><span>USDC/USD</span>Comprá a:<span id="tiendacrypto_usdc_usd">—</span></div>
+          <div class="price"><span>BTC/ARS</span>Comprá a:<span id="tiendacrypto_btc_ars">—</span></div>
+          <div class="price"><span>BTC/USD</span>Comprá a:<span id="tiendacrypto_btc_usd">—</span></div>
+        </div>
+        <div class="price-card">
+          <h3>Prex</h3>
+          <div class="price"><span>Vender 1 USD</span>Recibís:<span id="prex_bid">—</span></div>
+        </div>
+        <div class="price-card">
+          <h3>Brubank</h3>
+          <div class="price"><span>Ultra, comprar 1 USD</span>Pagás:<span id="brubank_ask">—</span></div>
+          <div class="price"><span>Ultra, vender 1 USD</span>Recibís:<span id="brubank_bid">—</span></div>
+          <div class="price"><span>Nota</span><span id="brubank_note">—</span></div>
+        </div>
+        <div class="price-card">
+          <h3>Lemon</h3>
+          <div class="price"><span>USDT/ARS</span>Comprá a:<span id="lemon_usdt_ask">—</span></div>
+          <div class="price"><span>USDT/ARS</span>Vendé a:<span id="lemon_usdt_bid">—</span></div>
+          <div class="price"><span>BTC/ARS</span>Comprá a:<span id="lemon_btc_ask">—</span></div>
+          <div class="price"><span>BTC/ARS</span>Vendé a:<span id="lemon_btc_bid">—</span></div>
+          <div class="price"><span>USD/USDT</span>Comprá a:<span id="lemon_usd_usdt">—</span></div>
         </div>
       </div>
     </section>
@@ -101,6 +159,6 @@
     // se usará para guardar/cargar el dólar oficial de forma GLOBAL.
     // Ej: window.REMOTE_OFICIAL_URL = "https://tuservidor.example.com/oficial";
   </script>
-  <script defer src="assets/backend.js"></script>
+  <script defer src="assets/backend.js?v=ux2"></script>
 </body>
 </html>
